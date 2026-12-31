@@ -29,7 +29,7 @@ final class N9NE_Bitcoin_API
         $key = isset($settings['api_key']) ? trim((string) $settings['api_key']) : '';
         $base = self::base_url();
         if ($key === '' || ! wp_http_validate_url($base) || wp_parse_url($base, PHP_URL_SCHEME) !== 'https') {
-            return new WP_Error('n9ne_config', __('Configure a valid HTTPS N9NE URL and Developer API key.', 'n9ne-bitcoin-woocommerce'));
+            return new WP_Error('n9ne_config', __('Configure a valid HTTPS N9NE URL and Developer API key.', 'n9ne-bitcoin-payments-for-woocommerce'));
         }
 
         $headers = [
@@ -54,7 +54,10 @@ final class N9NE_Bitcoin_API
         $data = json_decode((string) wp_remote_retrieve_body($response), true);
         if ($code < 200 || $code >= 300 || ! is_array($data) || empty($data['success']) || ! is_array($data['data'] ?? null)) {
             $message = is_array($data) ? (string) ($data['message'] ?? '') : '';
-            if ($message === '') { $message = sprintf(__('N9NE returned HTTP %d. Check the API credentials and payment configuration.', 'n9ne-bitcoin-woocommerce'), $code); }
+            if ($message === '') {
+                /* translators: %d: HTTP response status code returned by N9NE. */
+                $message = sprintf(__('N9NE returned HTTP %d. Check the API credentials and payment configuration.', 'n9ne-bitcoin-payments-for-woocommerce'), $code);
+            }
             return new WP_Error('n9ne_api_error', sanitize_text_field($message), ['status' => $code]);
         }
         return $data['data'];
@@ -67,7 +70,7 @@ final class N9NE_Bitcoin_API
 
     public static function get_session(string $uuid)
     {
-        if (! wp_is_uuid($uuid)) { return new WP_Error('n9ne_session_id', __('Invalid N9NE payment session.', 'n9ne-bitcoin-woocommerce')); }
+        if (! wp_is_uuid($uuid)) { return new WP_Error('n9ne_session_id', __('Invalid N9NE payment session.', 'n9ne-bitcoin-payments-for-woocommerce')); }
         return self::request('GET', '/api/v1/payment-sessions/' . rawurlencode($uuid));
     }
 }

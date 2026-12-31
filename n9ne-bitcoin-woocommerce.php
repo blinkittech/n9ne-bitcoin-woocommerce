@@ -9,7 +9,9 @@
  * WC tested up to: 10.0
  * Requires Plugins: woocommerce
  * Author: N9NE - Dev - Bahdchamps
- * Text Domain: n9ne-bitcoin-woocommerce
+ * Text Domain: n9ne-bitcoin-payments-for-woocommerce
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 
 if (! defined('ABSPATH')) { exit; }
@@ -29,7 +31,7 @@ add_action('before_woocommerce_init', static function (): void {
 add_action('plugins_loaded', static function (): void {
     if (! class_exists('WooCommerce')) {
         add_action('admin_notices', static function (): void {
-            echo '<div class="notice notice-error"><p>' . esc_html__('N9NE Bitcoin Payments requires WooCommerce to be installed and active.', 'n9ne-bitcoin-woocommerce') . '</p></div>';
+            echo '<div class="notice notice-error"><p>' . esc_html__('N9NE Bitcoin Payments requires WooCommerce to be installed and active.', 'n9ne-bitcoin-payments-for-woocommerce') . '</p></div>';
         });
         return;
     }

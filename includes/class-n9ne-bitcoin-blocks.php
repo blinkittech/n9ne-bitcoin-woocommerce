@@ -26,8 +26,8 @@ final class N9NE_Bitcoin_Blocks_Support extends \Automattic\WooCommerce\Blocks\P
     public function get_payment_method_data(): array
     {
         return [
-            'title' => $this->settings['title'] ?? __('Bitcoin', 'n9ne-bitcoin-woocommerce'),
-            'description' => $this->settings['description'] ?? __('Pay securely with Bitcoin.', 'n9ne-bitcoin-woocommerce'),
+            'title' => $this->settings['title'] ?? __('Bitcoin', 'n9ne-bitcoin-payments-for-woocommerce'),
+            'description' => $this->settings['description'] ?? __('Pay securely with Bitcoin.', 'n9ne-bitcoin-payments-for-woocommerce'),
             'supports' => ['products'],
         ];
     }

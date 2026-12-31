@@ -76,12 +76,14 @@ final class N9NE_Bitcoin_Webhook
         if (in_array($status, ['completed', 'overpaid'], true)) {
             if (! $order->is_paid()) {
                 $order->payment_complete((string) ($session['bitcoin']['txid'] ?? ''));
-                $order->add_order_note(sprintf(__('N9NE verified Bitcoin payment: %s.', 'n9ne-bitcoin-woocommerce'), $status));
+                /* translators: %s: verified payment status returned by N9NE. */
+                $order->add_order_note(sprintf(__('N9NE verified Bitcoin payment: %s.', 'n9ne-bitcoin-payments-for-woocommerce'), $status));
             }
             return;
         }
         if (in_array($status, ['expired', 'underpaid', 'review_required', 'failed', 'cancelled'], true) && ! $order->is_paid()) {
-            $order->update_status('on-hold', sprintf(__('N9NE payment status: %s. Review required before fulfilment.', 'n9ne-bitcoin-woocommerce'), $status));
+            /* translators: %s: payment status returned by N9NE. */
+            $order->update_status('on-hold', sprintf(__('N9NE payment status: %s. Review required before fulfilment.', 'n9ne-bitcoin-payments-for-woocommerce'), $status));
         }
     }
 }
@@ -91,7 +93,7 @@ final class N9NE_Bitcoin_Reconciler
     public static function init(): void
     {
         add_filter('cron_schedules', static function (array $schedules): array {
-            $schedules['n9ne_ten_minutes'] = ['interval' => 600, 'display' => __('Every ten minutes', 'n9ne-bitcoin-woocommerce')];
+            $schedules['n9ne_ten_minutes'] = ['interval' => 600, 'display' => __('Every ten minutes', 'n9ne-bitcoin-payments-for-woocommerce')];
             return $schedules;
         });
         add_action('init', static function (): void {
