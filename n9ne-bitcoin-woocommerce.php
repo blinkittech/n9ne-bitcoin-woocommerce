@@ -9,6 +9,7 @@
  * WC tested up to: 10.0
  * Requires Plugins: woocommerce
  * Author: N9NE - Dev - Bahdchamps
+ * Property of BLINKIT TECHNOLOGY Company LIMITED
  * Text Domain: n9ne-bitcoin-payments-for-woocommerce
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
