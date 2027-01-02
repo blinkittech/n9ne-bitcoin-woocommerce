@@ -1,5 +1,5 @@
 === N9NE Bitcoin Payments for WooCommerce ===
-Contributors: n9ne
+Contributors: chambahr | blinkittech
 Tags: bitcoin, cryptocurrency, payments, woocommerce, checkout
 Requires at least: 6.4
 Tested up to: 7.2
