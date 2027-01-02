@@ -42,7 +42,7 @@ add_action('plugins_loaded', static function (): void {
     require_once N9NE_BTC_WC_PATH . 'includes/class-n9ne-bitcoin-blocks.php';
 
     add_filter('woocommerce_payment_gateways', static function (array $gateways): array {
-        $gateways[] = 'WC_Gateway_N9NE_Bitcoin';
+        $gateways[] = 'N9NE_WC_Gateway_Bitcoin';
         return $gateways;
     });
 

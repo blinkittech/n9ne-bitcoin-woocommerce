@@ -1,7 +1,7 @@
 <?php
 if (! defined('ABSPATH')) { exit; }
 
-final class WC_Gateway_N9NE_Bitcoin extends WC_Payment_Gateway
+final class N9NE_WC_Gateway_Bitcoin extends WC_Payment_Gateway
 {
     public function __construct()
     {
@@ -77,6 +77,7 @@ final class WC_Gateway_N9NE_Bitcoin extends WC_Payment_Gateway
         $order->update_meta_data('_n9ne_btc_network', sanitize_key((string) ($session['network'] ?? '')));
         $order->update_status('pending', __('Awaiting Bitcoin payment through N9NE.', 'n9ne-bitcoin-payments-for-woocommerce'));
         $order->save();
+        N9NE_Bitcoin_Webhook::map_session_to_order((string) $session['id'], (int) $order->get_id());
         return ['result' => 'success', 'redirect' => $url];
     }
 }

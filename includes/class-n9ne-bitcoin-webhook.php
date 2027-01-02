@@ -14,6 +14,19 @@ final class N9NE_Bitcoin_Webhook
         });
     }
 
+    /**
+     * Store a direct session-to-order lookup in the options table.
+     * The hashed option name avoids an unindexed order-meta search.
+     */
+    public static function map_session_to_order(string $session_id, int $order_id): void
+    {
+        if (! wp_is_uuid($session_id) || $order_id < 1) {
+            return;
+        }
+
+        update_option('n9ne_btc_session_order_' . hash('sha256', $session_id), $order_id, false);
+    }
+
     public static function receive(WP_REST_Request $request): WP_REST_Response
     {
         $secret = N9NE_Bitcoin_API::webhook_secret();
@@ -44,16 +57,11 @@ final class N9NE_Bitcoin_Webhook
             return new WP_REST_Response(['success' => true, 'duplicate' => true], 200);
         }
 
-        $orders = wc_get_orders([
-            'limit' => 2,
-            'return' => 'objects',
-            'meta_key' => '_n9ne_btc_session_id',
-            'meta_value' => $session_id,
-        ]);
-        if (count($orders) !== 1) {
+        $mapped_order_id = absint(get_option('n9ne_btc_session_order_' . hash('sha256', $session_id), 0));
+        $order = $mapped_order_id > 0 ? wc_get_order($mapped_order_id) : false;
+        if (! $order instanceof WC_Order || (string) $order->get_meta('_n9ne_btc_session_id') !== $session_id || $order->get_payment_method() !== 'n9ne_bitcoin') {
             return new WP_REST_Response(['success' => false, 'message' => 'Matching order was not found.'], 404);
         }
-        $order = $orders[0];
         $expected_network = (string) $order->get_meta('_n9ne_btc_network');
         if ($expected_network !== '' && $network !== '' && $expected_network !== $network) {
             return new WP_REST_Response(['success' => false, 'message' => 'Webhook network does not match the order.'], 409);
@@ -110,19 +118,46 @@ final class N9NE_Bitcoin_Reconciler
 
     public static function run(): void
     {
-        $orders = wc_get_orders([
-            'limit' => 20,
-            'status' => ['pending', 'on-hold'],
-            'payment_method' => 'n9ne_bitcoin',
-            'meta_query' => [['key' => '_n9ne_btc_session_id', 'compare' => 'EXISTS']],
-            'orderby' => 'date',
-            'order' => 'ASC',
-            'return' => 'objects',
-        ]);
-        foreach ($orders as $order) {
-            $session_id = (string) $order->get_meta('_n9ne_btc_session_id');
-            $session = N9NE_Bitcoin_API::get_session($session_id);
-            if (! is_wp_error($session)) { N9NE_Bitcoin_Webhook::apply_verified_status($order, $session); }
+        $processed = 0;
+        $page = 1;
+
+        // Scan bounded batches and filter for N9NE sessions in PHP. This avoids
+        // an unindexed post/order-meta query while still finding older eligible orders.
+        while ($processed < 20 && $page <= 5) {
+            $orders = wc_get_orders([
+                'limit' => 20,
+                'page' => $page,
+                'status' => ['pending', 'on-hold'],
+                'payment_method' => 'n9ne_bitcoin',
+                'orderby' => 'date',
+                'order' => 'ASC',
+                'return' => 'objects',
+            ]);
+
+            if (empty($orders)) {
+                break;
+            }
+
+            foreach ($orders as $order) {
+                $session_id = (string) $order->get_meta('_n9ne_btc_session_id');
+                if ($session_id === '' || ! wp_is_uuid($session_id)) {
+                    continue;
+                }
+
+                $session = N9NE_Bitcoin_API::get_session($session_id);
+                if (! is_wp_error($session)) {
+                    N9NE_Bitcoin_Webhook::apply_verified_status($order, $session);
+                }
+                $processed++;
+                if ($processed >= 20) {
+                    break;
+                }
+            }
+
+            if (count($orders) < 20) {
+                break;
+            }
+            $page++;
         }
     }
 }
